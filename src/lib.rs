@@ -43,4 +43,8 @@ impl Catchr {
     pub async fn me(&self) -> Result<models::Me, reqwest::Error> {
         self.get("/me").await
     }
+
+    pub async fn usage(&self) -> Result<models::Usage, reqwest::Error> {
+        self.get("/usage").await
+    }
 }

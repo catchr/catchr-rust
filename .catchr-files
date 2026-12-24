@@ -10,4 +10,9 @@ src/models/get_identity_401_response.rs
 src/models/me.rs
 src/models/mod.rs
 src/models/organization.rs
+src/models/usage.rs
+src/models/usage_account.rs
+src/models/usage_quota.rs
+src/models/usage_summary.rs
+usage.json
 verify.py
