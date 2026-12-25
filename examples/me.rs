@@ -7,6 +7,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output = match env::args().nth(1).as_deref().unwrap_or("me") {
         "usage" => serde_json::to_string(&client.usage().await?)?,
         "me" => serde_json::to_string(&client.me().await?)?,
+        "listAccounts" => serde_json::to_string(&client.list_accounts(&catchr::ListAccountsParams { scope: Some("available".into()), platform: Some("facebook-ads".into()), ..Default::default() }).await?)?,
+        "getAccount" => serde_json::to_string(&client.get_account("facebook-ads", "act_111").await?)?,
         "listConnectors" => serde_json::to_string(&client.list_connectors(&catchr::ListConnectorsParams { category: Some("ads".into()), capability: Some("source".into()) }).await?)?,
         "getConnector" => serde_json::to_string(&client.get_connector("facebook-ads").await?)?,
         "listConnectorActions" => serde_json::to_string(&client.list_connector_actions("facebook-ads").await?)?,
@@ -14,6 +16,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "getConnectorDestination" => serde_json::to_string(&client.get_connector_destination("big-query").await?)?,
         "listConnectorFields" => serde_json::to_string(&client.list_connector_fields("amazon-ads", &catchr::ListConnectorFieldsParams { kind: Some("metric".into()), limit: Some(2), options: serde_json::from_str(r#"{"report":"SPONSORED_PRODUCTS"}"#)?, ..Default::default() }).await?)?,
         "getConnectorField" => serde_json::to_string(&client.get_connector_field("shopify", "customer/city", &catchr::GetConnectorFieldParams::default()).await?)?,
+        "listDestinations" => serde_json::to_string(&client.list_destinations(&catchr::ListDestinationsParams { platform: Some("big-query".into()), ..Default::default() }).await?)?,
+        "getDestination" => serde_json::to_string(&client.get_destination("1").await?)?,
+        "listSources" => serde_json::to_string(&client.list_sources(&catchr::ListSourcesParams { include: Some("accounts".into()), ..Default::default() }).await?)?,
+        "getSource" => serde_json::to_string(&client.get_source("1", &catchr::GetSourceParams { include: Some("accounts".into()) }).await?)?,
+        "listSourceAccounts" => serde_json::to_string(&client.list_source_accounts("1", &catchr::ListSourceAccountsParams { scope: Some("inactive".into()), ..Default::default() }).await?)?,
         "sourceFields" => serde_json::to_string(&client.list_connector_fields("shopify", &catchr::ListConnectorFieldsParams { source_id: Some("123".into()), account_id: Some("456".into()), ..Default::default() }).await?)?,
         "sourceField" => serde_json::to_string(&client.get_connector_field("shopify", "clicks", &catchr::GetConnectorFieldParams { source_id: Some("123".into()), account_id: Some("456".into()), ..Default::default() }).await?)?,
         "fieldOptions" => serde_json::to_string(&client.list_connector_fields("facebook-ads", &catchr::ListConnectorFieldsParams {

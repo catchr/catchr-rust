@@ -57,6 +57,39 @@ pub struct GetConnectorFieldParams {
     #[serde(skip)]
     pub options: SourceOptions,
 }
+#[derive(Default, Debug, serde::Serialize)]
+pub struct ListSourcesParams {
+    pub platform: Option<String>,
+    pub status: Option<String>,
+    pub include: Option<String>,
+    pub limit: Option<u32>,
+    pub cursor: Option<String>,
+}
+#[derive(Default, Debug, serde::Serialize)]
+pub struct GetSourceParams {
+    pub include: Option<String>,
+}
+#[derive(Default, Debug, serde::Serialize)]
+pub struct ListSourceAccountsParams {
+    pub scope: Option<String>,
+    pub search: Option<String>,
+    pub limit: Option<u32>,
+    pub cursor: Option<String>,
+}
+#[derive(Default, Debug, serde::Serialize)]
+pub struct ListAccountsParams {
+    pub platform: Option<String>,
+    pub scope: Option<String>,
+    pub search: Option<String>,
+    pub limit: Option<u32>,
+    pub cursor: Option<String>,
+}
+#[derive(Default, Debug, serde::Serialize)]
+pub struct ListDestinationsParams {
+    pub platform: Option<String>,
+    pub limit: Option<u32>,
+    pub cursor: Option<String>,
+}
 
 use std::time::Duration;
 
@@ -91,6 +124,54 @@ impl Catchr {
             .get(format!("{}{path}", self.base_url))
             .bearer_auth(&self.api_key)
             .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn list_accounts(
+        &self,
+        params: &ListAccountsParams,
+    ) -> Result<models::AccountList, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["accounts"]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn get_account(
+        &self,
+        platform: &str,
+        id: &str,
+    ) -> Result<models::Account, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["accounts", platform, id]);
+        self.http
+            .execute(request)
             .await?
             .error_for_status()?
             .json()
@@ -264,11 +345,129 @@ impl Catchr {
             .await
     }
 
+    pub async fn list_destinations(
+        &self,
+        params: &ListDestinationsParams,
+    ) -> Result<models::DestinationList, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["destinations"]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn get_destination(&self, id: &str) -> Result<models::Destination, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["destinations", id]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
     pub async fn me(&self) -> Result<models::Me, reqwest::Error> {
         self.get("/me").await
     }
 
     pub async fn usage(&self) -> Result<models::Usage, reqwest::Error> {
         self.get("/usage").await
+    }
+
+    pub async fn list_sources(
+        &self,
+        params: &ListSourcesParams,
+    ) -> Result<models::SourceList, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["sources"]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn get_source(
+        &self,
+        id: &str,
+        params: &GetSourceParams,
+    ) -> Result<models::Source, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["sources", id]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn list_source_accounts(
+        &self,
+        id: &str,
+        params: &ListSourceAccountsParams,
+    ) -> Result<models::AccountList, reqwest::Error> {
+        let mut request = self
+            .http
+            .get(&self.base_url)
+            .bearer_auth(&self.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["sources", id, "accounts"]);
+        self.http
+            .execute(request)
+            .await?
+            .error_for_status()?
+            .json()
+            .await
     }
 }
