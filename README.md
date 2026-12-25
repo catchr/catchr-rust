@@ -2,11 +2,103 @@
 
 Private preview of the Catchr public API. Build from this checkout with `cargo build --locked`.
 
-## Check your organization and usage
+## Discover connectors and check organization usage
 
 Supply `CATCHR_API_KEY` through your environment or secret manager. Keep the key
 out of source control and browser code. Use a server with Catchr public API v1
-enabled. Run each example separately.
+enabled. Run each example separately. The lookup for an unknown action
+demonstrates HTTP 404.
+
+### GET /v1/connectors – List available connectors
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.list_connectors(&catchr::ListConnectorsParams { category: Some("ads".into()), capability: Some("source".into()) }).await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform} – Describe the capabilities and options of a connector
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.get_connector("facebook-ads").await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform}/actions – List supported actions
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.list_connector_actions("facebook-ads").await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform}/actions/{id} – Describe an available action
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.get_connector_action("facebook-ads", "unknown").await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform}/destination – Describe destination job options
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.get_connector_destination("big-query").await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform}/source/fields – Search fields for a connector, report or connected account
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.list_connector_fields("amazon-ads", &catchr::ListConnectorFieldsParams { kind: Some("metric".into()), limit: Some(2), options: serde_json::from_str(r#"{"report":"SPONSORED_PRODUCTS"}"#)?, ..Default::default() }).await?);
+    Ok(())
+}
+~~~
+
+### GET /v1/connectors/{platform}/source/fields/{id} – Describe one field for the selected context
+
+~~~rust
+use catchr::Catchr;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
+    println!("{:?}", client.get_connector_field("shopify", "customer/city", &catchr::GetConnectorFieldParams::default()).await?);
+    Ok(())
+}
+~~~
 
 ### GET /v1/me – Identify the organization associated with the API key
 
@@ -55,4 +147,4 @@ No real credentials are required.
 
 Generated from Catchr public OpenAPI 1.0.0 by Atome.
 Submit changes to the generation templates there. The bundled contract SHA-256 is
-`de31a51784bd18490902f1a325c5b87e3e122f911b8ac4e9d0100c64491fd85b`.
+`3a0e5a5f946de23e78aa6e54f07ef5bce6347b277067693ff1c81f8df2c2d782`.

@@ -4,10 +4,25 @@ use std::env;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Catchr::with_base_url(env::var("CATCHR_API_KEY")?, &env::var("CATCHR_BASE_URL")?)?;
-    let output = if env::args().nth(1).as_deref() == Some("usage") {
-        serde_json::to_string(&client.usage().await?)?
-    } else {
-        serde_json::to_string(&client.me().await?)?
+    let output = match env::args().nth(1).as_deref().unwrap_or("me") {
+        "usage" => serde_json::to_string(&client.usage().await?)?,
+        "me" => serde_json::to_string(&client.me().await?)?,
+        "listConnectors" => serde_json::to_string(&client.list_connectors(&catchr::ListConnectorsParams { category: Some("ads".into()), capability: Some("source".into()) }).await?)?,
+        "getConnector" => serde_json::to_string(&client.get_connector("facebook-ads").await?)?,
+        "listConnectorActions" => serde_json::to_string(&client.list_connector_actions("facebook-ads").await?)?,
+        "getConnectorAction" => serde_json::to_string(&client.get_connector_action("facebook-ads", "unknown").await?)?,
+        "getConnectorDestination" => serde_json::to_string(&client.get_connector_destination("big-query").await?)?,
+        "listConnectorFields" => serde_json::to_string(&client.list_connector_fields("amazon-ads", &catchr::ListConnectorFieldsParams { kind: Some("metric".into()), limit: Some(2), options: serde_json::from_str(r#"{"report":"SPONSORED_PRODUCTS"}"#)?, ..Default::default() }).await?)?,
+        "getConnectorField" => serde_json::to_string(&client.get_connector_field("shopify", "customer/city", &catchr::GetConnectorFieldParams::default()).await?)?,
+        "sourceFields" => serde_json::to_string(&client.list_connector_fields("shopify", &catchr::ListConnectorFieldsParams { source_id: Some("123".into()), account_id: Some("456".into()), ..Default::default() }).await?)?,
+        "sourceField" => serde_json::to_string(&client.get_connector_field("shopify", "clicks", &catchr::GetConnectorFieldParams { source_id: Some("123".into()), account_id: Some("456".into()), ..Default::default() }).await?)?,
+        "fieldOptions" => serde_json::to_string(&client.list_connector_fields("facebook-ads", &catchr::ListConnectorFieldsParams {
+        options: serde_json::from_str(r#"{"attribution_window": ["1d_click", "1d_view"], "use_account_attribution_setting": false}"#)?, ..Default::default()
+    }).await?)?,
+        "integerOption" => serde_json::to_string(&client.list_connector_fields("ahrefs", &catchr::ListConnectorFieldsParams {
+        options: [("result_limit".into(), catchr::SourceOption::Integer(100))].into(), ..Default::default()
+    }).await?)?,
+        _ => return Err("unknown example".into()),
     };
     println!("{output}");
     Ok(())
