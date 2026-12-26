@@ -18,6 +18,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "getConnectorField" => serde_json::to_string(&client.get_connector_field("shopify", "customer/city", &catchr::GetConnectorFieldParams::default()).await?)?,
         "listDestinations" => serde_json::to_string(&client.list_destinations(&catchr::ListDestinationsParams { platform: Some("big-query".into()), ..Default::default() }).await?)?,
         "getDestination" => serde_json::to_string(&client.get_destination("1").await?)?,
+        "query_json" => serde_json::to_string(&client.query(&serde_json::from_str::<catchr::models::Query>(r#"{"platform": "facebook-ads", "accounts": [{"id": "act_111", "source_id": "1"}], "date": "LAST_7_DAYS", "fields": ["campaign_name", "clicks"], "filters": [{"field": "clicks", "type": "greater_than", "value": 0}], "format": "json"}"#)?).await?)?,
+        "query_csv" => serde_json::to_string(&client.query(&serde_json::from_str::<catchr::models::Query>(r#"{"platform": "facebook-ads", "accounts": [{"id": "act_111", "source_id": "1"}], "date": "LAST_7_DAYS", "fields": ["campaign_name", "clicks"], "filters": [{"field": "clicks", "type": "greater_than", "value": 0}], "format": "csv"}"#)?).await?)?,
         "listSources" => serde_json::to_string(&client.list_sources(&catchr::ListSourcesParams { include: Some("accounts".into()), ..Default::default() }).await?)?,
         "getSource" => serde_json::to_string(&client.get_source("1", &catchr::GetSourceParams { include: Some("accounts".into()) }).await?)?,
         "listSourceAccounts" => serde_json::to_string(&client.list_source_accounts("1", &catchr::ListSourceAccountsParams { scope: Some("inactive".into()), ..Default::default() }).await?)?,

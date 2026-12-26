@@ -32,6 +32,14 @@ fn option_pairs(options: &SourceOptions) -> Vec<(String, String)> {
     pairs
 }
 
+/// Query results are either an array of rows or the original CSV text.
+#[derive(Debug, serde::Serialize)]
+#[serde(untagged)]
+pub enum QueryResult {
+    Rows(Vec<serde_json::Map<String, serde_json::Value>>),
+    Csv(String),
+}
+
 #[derive(Default, Debug, serde::Serialize)]
 pub struct ListConnectorsParams {
     pub category: Option<String>,
@@ -128,6 +136,22 @@ impl Catchr {
             .error_for_status()?
             .json()
             .await
+    }
+
+    pub async fn query(&self, body: &models::Query) -> Result<QueryResult, reqwest::Error> {
+        let response = self
+            .http
+            .post(format!("{}/query", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?;
+        if body.format == Some(models::query::Format::Csv) {
+            Ok(QueryResult::Csv(response.text().await?))
+        } else {
+            Ok(QueryResult::Rows(response.json().await?))
+        }
     }
 
     pub async fn list_accounts(

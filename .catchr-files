@@ -7,6 +7,7 @@ examples.json
 examples/me.rs
 inventory.json
 openapi.json
+query.json
 src/lib.rs
 src/models/account.rs
 src/models/account_counts.rs
@@ -35,6 +36,9 @@ src/models/mod.rs
 src/models/option_choice.rs
 src/models/option_choice_value.rs
 src/models/organization.rs
+src/models/query.rs
+src/models/query_account.rs
+src/models/query_filter.rs
 src/models/source.rs
 src/models/source_capability.rs
 src/models/source_list.rs
