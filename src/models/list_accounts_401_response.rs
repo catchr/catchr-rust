@@ -11,13 +11,13 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct GetIdentity401Response {
+pub struct ListAccounts401Response {
     #[serde(rename = "message")]
     pub message: String,
 }
 
-impl GetIdentity401Response {
-    pub fn new(message: String) -> GetIdentity401Response {
-        GetIdentity401Response { message }
+impl ListAccounts401Response {
+    pub fn new(message: String) -> ListAccounts401Response {
+        ListAccounts401Response { message }
     }
 }

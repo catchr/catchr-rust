@@ -30,7 +30,8 @@ src/models/destination.rs
 src/models/destination_capability.rs
 src/models/destination_list.rs
 src/models/field_pagination.rs
-src/models/get_identity_401_response.rs
+src/models/list_accounts_400_response.rs
+src/models/list_accounts_401_response.rs
 src/models/me.rs
 src/models/mod.rs
 src/models/option_choice.rs
