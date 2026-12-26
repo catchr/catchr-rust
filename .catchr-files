@@ -2,6 +2,7 @@
 .github/ISSUE_TEMPLATE/feature.md
 .github/PULL_REQUEST_TEMPLATE.md
 .github/workflows/client.yml
+.github/workflows/release.yml
 .gitignore
 CHANGELOG.md
 CONTRIBUTING.md
@@ -9,13 +10,17 @@ Cargo.lock
 Cargo.toml
 LICENSE
 README.md
+RELEASE.md
 SECURITY.md
+VERSION
+assets/catchr.png
 examples.json
 examples/campaigns.rs
 examples/me.rs
 inventory.json
 openapi.json
 query.json
+release.py
 src/lib.rs
 src/models/account.rs
 src/models/account_counts.rs

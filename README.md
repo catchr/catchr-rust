@@ -4,14 +4,67 @@
 [![License MIT](https://img.shields.io/badge/license-MIT-7d41f5)](LICENSE)
 [![API v1](https://img.shields.io/badge/Catchr_API-v1-1c1642)](https://docs.catchr.io/api/)
 
-Query marketing data from [Catchr](https://www.catchr.io). Discover available
-fields, find active accounts and export a campaign report as JSON or CSV.
+**One marketing data API for async pipelines and AI tools.**
 
-[API reference](https://docs.catchr.io/api/) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+Build a Rust service that answers campaign questions across ad platforms. Use the async client to fetch data and return JSON rows to an agent or CSV to a reporting job.
+
+[Get started](#install-from-source) · [API reference](https://docs.catchr.io/api/) · [AI & MCP](https://docs.catchr.io/ai/) · [Open Catchr](https://app.catchr.io/)
+
+[![Catchr connects Google Ads, Meta Ads, Google Analytics, TikTok, Shopify and LinkedIn to Claude, ChatGPT, Looker Studio, Power BI, Google Sheets, BigQuery and the Catchr API.](assets/catchr.png)](https://www.catchr.io/)
+
+## Which campaigns got clicks in the last seven days?
+
+The [campaign example](examples/campaigns.rs) reads [query.json](query.json) and returns
+Facebook Ads campaigns with at least one click in the last seven complete days.
+[Set up the client](#install-from-source) to run this example with your own account.
+
+~~~rust
+use catchr::Catchr;
+use std::env;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Catchr::with_base_url(
+        env::var("CATCHR_API_KEY")?,
+        &env::var("CATCHR_BASE_URL").unwrap_or_else(|_| "https://api.catchr.io/v1".into()),
+    )?;
+    let query = serde_json::from_str(&std::fs::read_to_string("query.json")?)?;
+    println!("{}", serde_json::to_string(&client.query(&query).await?)?);
+    Ok(())
+}
+~~~
+
+Example response
+
+~~~json
+[{"campaign_name":"Paris, France","clicks":12}]
+~~~
+
+### Build a campaign lookup tool
+
+Accept an account and a date range, check access in your service and return only the campaign metrics the agent needs. Keep the CSV export available for review.
+
+## Give your agent the numbers behind the answer
+
+Use the [source catalog](https://docs.catchr.io/sources/) to find the fields each
+platform supports. Connect your accounts once in Catchr and use one workspace key
+to query them. Your application controls which results reach the model.
+
+For an assistant that can call Catchr directly, [connect via MCP](https://docs.catchr.io/ai/)
+and try this prompt with an authorized Facebook Ads account.
+
+> Compare campaign clicks over the last seven complete days with the seven days before that.
+> Show the three largest drops, both click counts and the dates you used.
+> Flag missing data separately from zero clicks.
+
+To reproduce the comparison in code, remove the positive-click filter from
+the sample and request both periods separately. A campaign missing from one response needs a closer look.
 
 ## Install from source
 
 This is a private preview. From the repository root, use Rust 1.91.1 and Cargo.
+To try the client without a live key, [run the local checks](#verify-the-checkout)
+before editing the sample.
 
 ~~~sh
 cargo build --locked
@@ -39,252 +92,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Check the organization name and string ID before requesting any data.
 
-## Get campaign clicks for the last seven days
+## Run the campaign report
 
 [Find your active Facebook Ads account and source](https://docs.catchr.io/api/query/).
 Replace `act_111` and `1` in [query.json](query.json) with those IDs.
-Run the [campaign example](examples/campaigns.rs) from the repository root.
 
 ~~~sh
 cargo run --locked --example campaigns
-~~~
-
-Example output
-
-~~~json
-[{"campaign_name":"Paris, France","clicks":12}]
 ~~~
 
 An empty array means no rows matched. Check the date range and filters.
 For HTTP 401, verify the workspace and replace stale keys. For HTTP 404,
 check the requested identifier and whether the connector supports the action.
 
-## Operation reference
+## Explore the Catchr developer tools
 
-Run examples separately with your own IDs. The unknown action example
-demonstrates HTTP 404. Usage covers the rolling last 30 days. A null
-limit means unlimited capacity. See [usage.json](usage.json).
+[Python](https://github.com/catchr/catchr-python) · [TypeScript](https://github.com/catchr/catchr-typescript) · [PHP](https://github.com/catchr/catchr-php) · [Rust](https://github.com/catchr/catchr-rust) · [CLI](https://github.com/catchr/catchr-cli)
 
-### GET /v1/accounts – List accounts across sources grouped by platform and account ID
+The source repositories require preview access. [Browse the documentation](https://docs.catchr.io/)
+or [start your free trial](https://app.catchr.io/) to connect your first account.
 
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_accounts(&catchr::ListAccountsParams { scope: Some("available".into()), platform: Some("facebook-ads".into()), ..Default::default() }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/accounts/{platform}/{id} – Get one account and its source activations
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_account("facebook-ads", "act_111").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors – List available connectors
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_connectors(&catchr::ListConnectorsParams { category: Some("ads".into()), capability: Some("source".into()) }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform} – Describe the capabilities and options of a connector
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_connector("facebook-ads").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform}/actions – List supported actions
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_connector_actions("facebook-ads").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform}/actions/{id} – Describe an available action
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_connector_action("facebook-ads", "unknown").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform}/destination – Describe destination job options
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_connector_destination("big-query").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform}/source/fields – Search fields for a connector, report or connected account
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_connector_fields("amazon-ads", &catchr::ListConnectorFieldsParams { kind: Some("metric".into()), limit: Some(2), options: serde_json::from_str(r#"{"report":"SPONSORED_PRODUCTS"}"#)?, ..Default::default() }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/connectors/{platform}/source/fields/{id} – Describe one field for the selected context
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_connector_field("shopify", "customer/city", &catchr::GetConnectorFieldParams::default()).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/destinations – List configured export destinations
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_destinations(&catchr::ListDestinationsParams { platform: Some("big-query".into()), ..Default::default() }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/destinations/{id} – Inspect a destination and its public settings
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_destination("1").await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/me – Identify the organization associated with the API key
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.me().await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/usage – Get organization usage and limits for the last 30 days
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.usage().await?);
-    Ok(())
-}
-~~~
-
-### POST /v1/query – Query one or more accounts as JSON or CSV
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.query(&serde_json::from_str::<catchr::models::Query>(r#"{"platform": "facebook-ads", "accounts": [{"id": "act_111", "source_id": "1"}], "date": "LAST_7_DAYS", "fields": ["campaign_name", "clicks"], "filters": [{"field": "clicks", "type": "greater_than", "value": 0}], "format": "json"}"#)?).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/sources – List configured sources and account counts
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_sources(&catchr::ListSourcesParams { include: Some("accounts".into()), ..Default::default() }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/sources/{id} – Inspect a configured source
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.get_source("1", &catchr::GetSourceParams { include: Some("accounts".into()) }).await?);
-    Ok(())
-}
-~~~
-
-### GET /v1/sources/{id}/accounts – List accounts with activation relative to one source
-
-~~~rust
-use catchr::Catchr;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Catchr::new(std::env::var("CATCHR_API_KEY")?)?;
-    println!("{:?}", client.list_source_accounts("1", &catchr::ListSourceAccountsParams { scope: Some("inactive".into()), ..Default::default() }).await?);
-    Ok(())
-}
-~~~
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Verify the checkout
 
