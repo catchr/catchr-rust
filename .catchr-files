@@ -1,9 +1,17 @@
+.github/ISSUE_TEMPLATE/bug.md
+.github/ISSUE_TEMPLATE/feature.md
+.github/PULL_REQUEST_TEMPLATE.md
 .github/workflows/client.yml
 .gitignore
+CHANGELOG.md
+CONTRIBUTING.md
 Cargo.lock
 Cargo.toml
+LICENSE
 README.md
+SECURITY.md
 examples.json
+examples/campaigns.rs
 examples/me.rs
 inventory.json
 openapi.json
