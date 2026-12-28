@@ -57,7 +57,7 @@ pub struct Query {
     pub offset_time: Option<i32>,
     /// Connector options by ID from GET /connectors/{platform}/source/fields. Use scalar values or lists of scalars for multi-select options. Account and request parameters cannot be overridden.
     #[serde(rename = "options", skip_serializing_if = "Option::is_none")]
-    pub options: Option<serde_json::Value>,
+    pub options: Option<std::collections::HashMap<String, serde_json::Value>>,
 }
 
 impl Query {

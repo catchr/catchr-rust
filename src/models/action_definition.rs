@@ -21,20 +21,20 @@ pub struct ActionDefinition {
     pub description: String,
     #[serde(rename = "parameters")]
     pub parameters: Vec<models::ConnectorOption>,
-}
-
-impl ActionDefinition {
-    pub fn new(
-        id: String,
-        name: String,
-        description: String,
-        parameters: Vec<models::ConnectorOption>,
-    ) -> ActionDefinition {
-        ActionDefinition {
-            id,
-            name,
-            description,
-            parameters,
-        }
-    }
+    #[serde(rename = "platform")]
+    pub platform: String,
+    #[serde(rename = "version")]
+    pub version: i32,
+    #[serde(rename = "kind")]
+    pub kind: String,
+    #[serde(rename = "path")]
+    pub path: String,
+    #[serde(rename = "command")]
+    pub command: String,
+    #[serde(rename = "capabilities")]
+    pub capabilities: std::collections::HashMap<String, serde_json::Value>,
+    #[serde(rename = "input_schema")]
+    pub input_schema: std::collections::HashMap<String, serde_json::Value>,
+    #[serde(rename = "result_schema")]
+    pub result_schema: std::collections::HashMap<String, serde_json::Value>,
 }

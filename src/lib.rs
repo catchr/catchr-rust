@@ -224,6 +224,210 @@ impl Catchr {
             .await
     }
 
+    pub async fn create_ads_ad(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/ad/create", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn update_ads_budget(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/budget/update", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn create_ads_campaign(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/campaign/create", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn enable_ads_campaign(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/campaign/enable", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn get_ads_campaign(
+        &self,
+        body: &models::ActionRequest,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        self.http
+            .post(format!("{}/actions/ads/campaign/get", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn list_ads_campaigns(
+        &self,
+        body: &models::ActionRequest,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        self.http
+            .post(format!("{}/actions/ads/campaign/list", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn pause_ads_campaign(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/campaign/pause", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn update_ads_campaign(
+        &self,
+        body: &models::ActionRequest,
+        stage: Option<bool>,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        {
+            let request = self
+                .http
+                .post(format!("{}/actions/ads/campaign/update", self.base_url))
+                .bearer_auth(&self.api_key)
+                .json(body);
+            if let Some(stage) = stage {
+                request.query(&[("stage", stage)])
+            } else {
+                request
+            }
+        }
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+    }
+
+    pub async fn confirm_action(
+        &self,
+        body: &models::ActionStageReference,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        self.http
+            .post(format!("{}/actions/confirm", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
+    pub async fn get_action_status(
+        &self,
+        body: &models::ActionStageReference,
+    ) -> Result<models::ActionResponse, reqwest::Error> {
+        self.http
+            .post(format!("{}/actions/status", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
     pub async fn list_connectors(
         &self,
         params: &ListConnectorsParams,
