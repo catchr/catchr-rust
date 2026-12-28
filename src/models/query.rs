@@ -22,7 +22,7 @@ pub struct Query {
     /// Return a JSON array by default, or UTF-8 CSV with a header row. Empty results return an empty array or the CSV header alone.
     #[serde(rename = "format", skip_serializing_if = "Option::is_none")]
     pub format: Option<Format>,
-    /// Ordered field IDs from the connector catalogue. Use this list alone to infer roles. Fields absent from the static catalogue are treated as dimensions.
+    /// Ordered field IDs from the connector catalogue. Use this list alone to infer roles. Use external_field_id for saved custom fields. Other fields absent from the static catalogue are treated as dimensions.
     #[serde(rename = "fields", skip_serializing_if = "Option::is_none")]
     pub fields: Option<Vec<String>>,
     /// Group results by these field IDs, for example campaign_name. Use alone or with metrics. Leave fields empty.

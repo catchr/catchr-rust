@@ -13,6 +13,8 @@ README.md
 RELEASE.md
 SECURITY.md
 VERSION
+analytics-response.json
+analytics.json
 assets/catchr.png
 examples.json
 examples/campaigns.rs
@@ -68,3 +70,4 @@ unified-fields.json
 unified-query.json
 usage.json
 verify.py
+verify_analytics.py

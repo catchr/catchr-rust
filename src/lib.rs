@@ -138,20 +138,8 @@ impl Catchr {
             .await
     }
 
-    pub async fn query(&self, body: &models::Query) -> Result<QueryResult, reqwest::Error> {
-        let response = self
-            .http
-            .post(format!("{}/query", self.base_url))
-            .bearer_auth(&self.api_key)
-            .json(body)
-            .send()
-            .await?
-            .error_for_status()?;
-        if body.format == Some(models::query::Format::Csv) {
-            Ok(QueryResult::Csv(response.text().await?))
-        } else {
-            Ok(QueryResult::Rows(response.json().await?))
-        }
+    pub fn analytics(&self) -> Analytics<'_> {
+        Analytics(self)
     }
 
     pub async fn unified_query(
@@ -527,5 +515,305 @@ impl Catchr {
             .error_for_status()?
             .json()
             .await
+    }
+}
+
+pub struct Analytics<'a>(&'a Catchr);
+pub struct CustomFields<'a>(&'a Catchr);
+pub struct Expressions<'a>(&'a Catchr);
+pub struct Functions<'a>(&'a Catchr);
+
+impl<'a> Analytics<'a> {
+    pub fn custom_fields(&self) -> CustomFields<'a> {
+        CustomFields(self.0)
+    }
+
+    pub async fn query(&self, body: &models::Query) -> Result<QueryResult, reqwest::Error> {
+        let response = self
+            .0
+            .http
+            .post(format!("{}/analytics/query", self.0.base_url))
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?;
+        if body.format == Some(models::query::Format::Csv) {
+            Ok(QueryResult::Csv(response.text().await?))
+        } else {
+            Ok(QueryResult::Rows(response.json().await?))
+        }
+    }
+}
+
+async fn field_response(response: reqwest::Response) -> Result<serde_json::Value, reqwest::Error> {
+    let response = response.error_for_status()?;
+    if response.status() == reqwest::StatusCode::NO_CONTENT {
+        return Ok(serde_json::Value::Null);
+    }
+    response.json().await
+}
+
+impl<'a> CustomFields<'a> {
+    pub fn functions(&self) -> Functions<'a> {
+        Functions(self.0)
+    }
+    pub fn expressions(&self) -> Expressions<'a> {
+        Expressions(self.0)
+    }
+    pub async fn list(
+        &self,
+        params: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .get(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .query(params)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn create(
+        &self,
+        body: &serde_json::Value,
+        idempotency_key: &str,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .header("Idempotency-Key", idempotency_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn get(&self, id: &str) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .get(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn update(
+        &self,
+        id: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .put(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn delete(
+        &self,
+        id: &str,
+        if_match: &str,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .delete(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .header("If-Match", if_match)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn archive(
+        &self,
+        id: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id, "archive"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn dependencies(&self, id: &str) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .get(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id, "dependencies"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn unarchive(
+        &self,
+        id: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", id, "unarchive"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+}
+impl Expressions<'_> {
+    pub async fn format(
+        &self,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", "expressions", "format"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn parse(
+        &self,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", "expressions", "parse"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn preview(
+        &self,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", "expressions", "preview"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+
+    pub async fn validate(
+        &self,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .post(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .json(body)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", "expressions", "validate"]);
+        field_response(self.0.http.execute(request).await?).await
+    }
+}
+impl Functions<'_> {
+    pub async fn list(&self) -> Result<serde_json::Value, reqwest::Error> {
+        let mut request = self
+            .0
+            .http
+            .get(&self.0.base_url)
+            .bearer_auth(&self.0.api_key)
+            .build()?;
+        request
+            .url_mut()
+            .path_segments_mut()
+            .expect("HTTP base URL")
+            .pop_if_empty()
+            .extend(["analytics", "custom-fields", "functions"]);
+        field_response(self.0.http.execute(request).await?).await
     }
 }
