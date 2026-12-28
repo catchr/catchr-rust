@@ -154,6 +154,40 @@ impl Catchr {
         }
     }
 
+    pub async fn unified_query(
+        &self,
+        body: &models::UnifiedQuery,
+    ) -> Result<QueryResult, reqwest::Error> {
+        let response = self
+            .http
+            .post(format!("{}/unified/query", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?;
+        if body.format == Some(models::unified_query::Format::Csv) {
+            Ok(QueryResult::Csv(response.text().await?))
+        } else {
+            Ok(QueryResult::Rows(response.json().await?))
+        }
+    }
+
+    pub async fn unified_fields(
+        &self,
+        body: &models::UnifiedFields,
+    ) -> Result<models::UnifiedFieldList, reqwest::Error> {
+        self.http
+            .post(format!("{}/unified/fields", self.base_url))
+            .bearer_auth(&self.api_key)
+            .json(body)
+            .send()
+            .await?
+            .error_for_status()?
+            .json()
+            .await
+    }
+
     pub async fn list_accounts(
         &self,
         params: &ListAccountsParams,

@@ -56,9 +56,15 @@ src/models/query_filter.rs
 src/models/source.rs
 src/models/source_capability.rs
 src/models/source_list.rs
+src/models/unified_field.rs
+src/models/unified_field_list.rs
+src/models/unified_fields.rs
+src/models/unified_query.rs
 src/models/usage.rs
 src/models/usage_account.rs
 src/models/usage_quota.rs
 src/models/usage_summary.rs
+unified-fields.json
+unified-query.json
 usage.json
 verify.py
